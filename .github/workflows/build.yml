@@ -20,132 +20,163 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
 
+    # Component pins. Each installer is cached under its pins, so a run that
+    # moves no pin skips straight to building and testing the kit itself.
+    env:
+      NAZM_REF: d421b213514351463a6f5a2a2815c5cd2ddd73df
+      BAA_REF: 87514c6bb3189c5db3527fa54dc80d1db81f27c2
+      TAKWEEN_REF: 67e25f2fa970bf91df6619f7d94a77efae1420dc
+      QALAM_REF: 278bec1be2984f04d8c8add64ce0c2502ac8e2bc
+      BAA_LSP_REF: ab9a105c3cde06f546b9f3811f257b5c04cc4e52
+      ARBSH_REF: c49665b5d9db5da7a741e8ac726796f5207266c7
+
     steps:
       - name: Check out Developer Kit
         uses: actions/checkout@v4
         with:
           path: Baa-Developer-Kit
 
-      - name: Check out Nazm
-        uses: actions/checkout@v4
+      - id: baa-chain
+        uses: actions/cache@v4
         with:
-          repository: OmarAglan/Nazm
-          ref: d421b213514351463a6f5a2a2815c5cd2ddd73df
-          path: Nazm
+          path: |
+            Nazm/dist/installer
+            Baa/dist/installer
+            Takween/dist/installer
+          key: kit-baa-chain-${{ env.NAZM_REF }}-${{ env.BAA_REF }}-${{ env.TAKWEEN_REF }}-v1
 
-      - name: Check out Baa
-        uses: actions/checkout@v4
+      - id: qalam
+        uses: actions/cache@v4
         with:
-          repository: OmarAglan/Baa
-          ref: 87514c6bb3189c5db3527fa54dc80d1db81f27c2
-          path: Baa
+          path: Qalam-IDE/dist/installer
+          key: kit-qalam-${{ env.QALAM_REF }}-${{ env.BAA_LSP_REF }}-v1
 
-      - name: Check out Takween
-        uses: actions/checkout@v4
+      - id: arbsh
+        uses: actions/cache@v4
         with:
-          repository: OmarAglan/Takween
-          ref: 67e25f2fa970bf91df6619f7d94a77efae1420dc
-          path: Takween
-
-      - name: Check out Qalam
-        uses: actions/checkout@v4
-        with:
-          repository: OmarAglan/Qalam-IDE
-          ref: 278bec1be2984f04d8c8add64ce0c2502ac8e2bc
-          path: Qalam-IDE
-
-      - name: Check out Baa-LSP
-        uses: actions/checkout@v4
-        with:
-          repository: OmarAglan/Baa-LSP
-          ref: ab9a105c3cde06f546b9f3811f257b5c04cc4e52
-          path: Baa-LSP
-
-      - name: Check out ArbSh
-        uses: actions/checkout@v4
-        with:
-          repository: RuqoomTech/ArbSh
-          ref: c49665b5d9db5da7a741e8ac726796f5207266c7
-          path: ArbSh
-
-      - name: Install .NET SDK for ArbSh
-        uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: ArbSh/global.json
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+          path: ArbSh/dist/installer
+          key: kit-arbsh-${{ env.ARBSH_REF }}-v1
 
       - name: Install Inno Setup
         shell: pwsh
-        run: choco install innosetup --no-progress -y
-
-      # Qalam's bootstrap skips Qt and MinGW when C:\Qt already has them.
-      - uses: actions/cache@v4
-        with:
-          path: C:\Qt
-          key: qt-6.10.2-win64_mingw-tools_mingw1310-v1
-
-      - uses: hendrikmuhs/ccache-action@v1.2
-        with:
-          key: ${{ github.job }}
-          max-size: 1G
-
-      # An absolute path: Qalam's build-windows.ps1 rebuilds PATH from the machine's.
-      - name: Compile through ccache
-        shell: pwsh
         run: |
-          $ccache = (Get-Command ccache).Source
-          "CMAKE_C_COMPILER_LAUNCHER=$ccache" >> $env:GITHUB_ENV
-          "CMAKE_CXX_COMPILER_LAUNCHER=$ccache" >> $env:GITHUB_ENV
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
 
       - name: Add Windows MinGW toolchain
         shell: pwsh
         run: |
           'C:\msys64\ucrt64\bin' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Build Nazm installer
-        shell: pwsh
-        run: ./Nazm/scripts/build_installer.ps1
+      # Nazm, Baa, and Takween: built with MSYS2 UCRT64 when their pins move.
+      - name: Check out Nazm
+        if: steps.baa-chain.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: OmarAglan/Nazm
+          ref: ${{ env.NAZM_REF }}
+          path: Nazm
 
-      - name: Prepare Baa private linker
-        shell: pwsh
-        run: ./Baa/scripts/prepare_gcc_bundle.ps1
+      - name: Check out Baa
+        if: steps.baa-chain.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: OmarAglan/Baa
+          ref: ${{ env.BAA_REF }}
+          path: Baa
 
-      - name: Build Baa installer
+      - name: Check out Takween
+        if: steps.baa-chain.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: OmarAglan/Takween
+          ref: ${{ env.TAKWEEN_REF }}
+          path: Takween
+
+      - name: Build Nazm, Baa, and Takween installers
+        if: steps.baa-chain.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
+          ./Nazm/scripts/build_installer.ps1
+          ./Baa/scripts/prepare_gcc_bundle.ps1
           ./Baa/scripts/build_installer.ps1 `
             -NazmExecutable "$env:GITHUB_WORKSPACE\Nazm\build\windows-release\nazm.exe"
-
-      - name: Build Takween installer
-        shell: pwsh
-        run: |
           ./Takween/scripts/build_installer.ps1 `
             -BaaPath "$env:GITHUB_WORKSPACE\Baa\build\baa.exe" `
             -BaaStdlibPath "$env:GITHUB_WORKSPACE\Baa\stdlib" `
             -NazmPath "$env:GITHUB_WORKSPACE\Nazm\build\windows-release\nazm.exe"
 
-      - name: Build Qalam and Baa-LSP
+      # Qalam and Baa-LSP: Qt from the cache, objects from ccache.
+      - name: Check out Qalam
+        if: steps.qalam.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: OmarAglan/Qalam-IDE
+          ref: ${{ env.QALAM_REF }}
+          path: Qalam-IDE
+
+      - name: Check out Baa-LSP
+        if: steps.qalam.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: OmarAglan/Baa-LSP
+          ref: ${{ env.BAA_LSP_REF }}
+          path: Baa-LSP
+
+      - if: steps.qalam.outputs.cache-hit != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Qalam's bootstrap skips Qt and MinGW when C:\Qt already has them.
+      - if: steps.qalam.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: C:\Qt
+          key: qt-6.10.2-win64_mingw-tools_mingw1310-v1
+
+      - if: steps.qalam.outputs.cache-hit != 'true'
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ github.job }}
+          max-size: 1G
+
+      - name: Build Qalam and Baa-LSP, then Qalam's installer
+        if: steps.qalam.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
+          # An absolute path: Qalam's build-windows.ps1 rebuilds PATH from the machine's.
+          $ccache = (Get-Command ccache).Source
+          $env:CMAKE_C_COMPILER_LAUNCHER = $ccache
+          $env:CMAKE_CXX_COMPILER_LAUNCHER = $ccache
           ./Qalam-IDE/scripts/bootstrap-windows.ps1 `
             -SkipWinget `
             -BuildTests `
             -SkipCompiler `
             -BaaLspSourceDir "$env:GITHUB_WORKSPACE\Baa-LSP"
-
-      - name: Build Qalam installer
-        shell: pwsh
-        run: |
           ./Qalam-IDE/scripts/build_installer.ps1 `
             -Version 3.7.0 `
             -BuildDir build/windows-release `
             -BaaLspExecutable "$env:GITHUB_WORKSPACE\Baa-LSP\build\windows-release\baa-lsp.exe" `
             -SkipBuild
 
+      # ArbSh.
+      - name: Check out ArbSh
+        if: steps.arbsh.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: RuqoomTech/ArbSh
+          ref: ${{ env.ARBSH_REF }}
+          path: ArbSh
+
+      - if: steps.arbsh.outputs.cache-hit != 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: ArbSh/global.json
+
       - name: Build ArbSh installer
+        if: steps.arbsh.outputs.cache-hit != 'true'
         shell: pwsh
         run: ./ArbSh/scripts/build_installer.ps1
 
