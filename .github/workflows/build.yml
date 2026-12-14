@@ -60,7 +60,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: RuqoomTech/ArbSh
-          ref: effd5f2d4c1692e05fed48d6392eb718a5e998d9
+          ref: c49665b5d9db5da7a741e8ac726796f5207266c7
           path: ArbSh
 
       - name: Install .NET SDK for ArbSh
@@ -154,8 +154,8 @@ jobs:
             Takween/dist/installer/takween-setup-0.1.0-x64.exe.sha256
             Qalam-IDE/dist/installer/qalam-setup-3.7.0-x64.exe
             Qalam-IDE/dist/installer/qalam-setup-3.7.0-x64.exe.sha256
-            ArbSh/dist/installer/arbsh-setup-0.9.1-x64.exe
-            ArbSh/dist/installer/arbsh-setup-0.9.1-x64.exe.sha256
+            ArbSh/dist/installer/arbsh-setup-0.9.2-x64.exe
+            ArbSh/dist/installer/arbsh-setup-0.9.2-x64.exe.sha256
             Baa-Developer-Kit/dist/eco-installer-manifest-v1.json
             Baa-Developer-Kit/dist/installer/baa-developer-kit-setup-0.6.0-x64.exe
             Baa-Developer-Kit/dist/installer/baa-developer-kit-setup-0.6.0-x64.exe.sha256
