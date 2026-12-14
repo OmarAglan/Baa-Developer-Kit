@@ -155,6 +155,8 @@ jobs:
             -BuildTests `
             -SkipCompiler `
             -BaaLspSourceDir "$env:GITHUB_WORKSPACE\Baa-LSP"
+          # The bootstrap leaves the shell in Qalam-IDE.
+          Set-Location $env:GITHUB_WORKSPACE
           ./Qalam-IDE/scripts/build_installer.ps1 `
             -Version 3.7.0 `
             -BuildDir build/windows-release `
