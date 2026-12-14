@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch or PR makes the older run moot.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   windows-installer:
     name: Isolated Windows installer lifecycle
@@ -75,6 +80,25 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --no-progress -y
+
+      # Qalam's bootstrap skips Qt and MinGW when C:\Qt already has them.
+      - uses: actions/cache@v4
+        with:
+          path: C:\Qt
+          key: qt-6.10.2-win64_mingw-tools_mingw1310-v1
+
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ github.job }}
+          max-size: 1G
+
+      # An absolute path: Qalam's build-windows.ps1 rebuilds PATH from the machine's.
+      - name: Compile through ccache
+        shell: pwsh
+        run: |
+          $ccache = (Get-Command ccache).Source
+          "CMAKE_C_COMPILER_LAUNCHER=$ccache" >> $env:GITHUB_ENV
+          "CMAKE_CXX_COMPILER_LAUNCHER=$ccache" >> $env:GITHUB_ENV
 
       - name: Add Windows MinGW toolchain
         shell: pwsh
