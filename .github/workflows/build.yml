@@ -131,11 +131,12 @@ jobs:
           python-version: '3.12'
 
       # Qalam's bootstrap skips Qt and MinGW when C:\Qt already has them.
-      - if: steps.qalam.outputs.cache-hit != 'true'
+      - id: qt-cache
+        if: steps.qalam.outputs.cache-hit != 'true'
         uses: actions/cache@v4
         with:
           path: C:\Qt
-          key: qt-6.10.2-win64_mingw-tools_mingw1310-v1
+          key: qt-6.10.2-win64_mingw-tools_mingw1310-pruned-v2
 
       - if: steps.qalam.outputs.cache-hit != 'true'
         uses: hendrikmuhs/ccache-action@v1.2
@@ -163,6 +164,13 @@ jobs:
             -BuildDir build/windows-release `
             -BaaLspExecutable "$env:GITHUB_WORKSPACE\Baa-LSP\build\windows-release\baa-lsp.exe" `
             -SkipBuild
+
+      # Halves the cached Qt: QML static libraries, SBOMs, and MinGW's gdb Python
+      # are unused by this Widgets-only, -SkipCompiler build.
+      - name: Trim Qt before caching it
+        if: steps.qalam.outputs.cache-hit != 'true' && steps.qt-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: Remove-Item -Recurse -Force -ErrorAction SilentlyContinue C:\Qt\6.10.2\mingw_64\lib\libQt6QmlLS.a, C:\Qt\6.10.2\mingw_64\lib\libQt6QmlDom.a, C:\Qt\6.10.2\mingw_64\sbom, C:\Qt\Tools\mingw1310_64\opt
 
       # ArbSh.
       - name: Check out ArbSh
