@@ -23,6 +23,7 @@ jobs:
     # Component pins. Each installer is cached under its pins, so a run that
     # moves no pin skips straight to building and testing the kit itself.
     env:
+      ECO_INSTALLER_THREADS: '4'
       NAZM_REF: d421b213514351463a6f5a2a2815c5cd2ddd73df
       BAA_REF: 87514c6bb3189c5db3527fa54dc80d1db81f27c2
       TAKWEEN_REF: 67e25f2fa970bf91df6619f7d94a77efae1420dc
