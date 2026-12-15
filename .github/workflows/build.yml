@@ -29,7 +29,7 @@ jobs:
       TAKWEEN_REF: 67e25f2fa970bf91df6619f7d94a77efae1420dc
       QALAM_REF: 278bec1be2984f04d8c8add64ce0c2502ac8e2bc
       BAA_LSP_REF: ab9a105c3cde06f546b9f3811f257b5c04cc4e52
-      ARBSH_REF: c49665b5d9db5da7a741e8ac726796f5207266c7
+      ARBSH_REF: a8978e99916adffd551e4c94022db9ac64f10d00
 
     steps:
       - name: Check out Developer Kit
@@ -220,8 +220,8 @@ jobs:
             Takween/dist/installer/takween-setup-0.1.0-x64.exe.sha256
             Qalam-IDE/dist/installer/qalam-setup-3.7.0-x64.exe
             Qalam-IDE/dist/installer/qalam-setup-3.7.0-x64.exe.sha256
-            ArbSh/dist/installer/arbsh-setup-0.9.2-x64.exe
-            ArbSh/dist/installer/arbsh-setup-0.9.2-x64.exe.sha256
+            ArbSh/dist/installer/arbsh-setup-0.9.3-x64.exe
+            ArbSh/dist/installer/arbsh-setup-0.9.3-x64.exe.sha256
             Baa-Developer-Kit/dist/eco-installer-manifest-v1.json
             Baa-Developer-Kit/dist/installer/baa-developer-kit-setup-0.6.0-x64.exe
             Baa-Developer-Kit/dist/installer/baa-developer-kit-setup-0.6.0-x64.exe.sha256
