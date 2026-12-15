@@ -58,7 +58,7 @@ function New-Component {
             expected_exit_code = 0
         }
     }
-    # Optional components install only when the user selects them; absent means required.
+    # Optional components are selected by default but can be deselected; absent means required.
     if ($Optional) { $component.optional = $true }
     $component
 }

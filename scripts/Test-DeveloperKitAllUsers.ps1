@@ -121,7 +121,7 @@ function Wait-State {
 function Invoke-DeveloperKit {
     $process = Start-Process -FilePath $Installer -ArgumentList @(
         '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-',
-        '/ALLUSERS', '/MERGETASKS="arbsh"', "/LOG=`"$setupLog`""
+        '/ALLUSERS', "/LOG=`"$setupLog`""
     ) -WindowStyle Hidden -Wait -PassThru
     if ($process.ExitCode -ne 0) {
         throw "All-users Developer Kit failed with exit code $($process.ExitCode). Log: $setupLog"

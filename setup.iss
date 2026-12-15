@@ -105,17 +105,17 @@ WelcomeFontName=Segoe UI
 
 [Messages]
 arabic.WelcomeLabel1=أدواتك. جاهزة معاً.
-arabic.WelcomeLabel2=كل ما تحتاجه للبدء في منظومة باء، في حزمة واحدة تعمل دون تنزيلات إضافية.%n%nنظم — تجميع البرامج%nباء — المترجم والمكتبة القياسية%nتكوين — إدارة المشاريع والبناء%nقلم 3.7 — المحرر وخادم لغة باء%nأربش — الصدفة والطرفية العربية (اختياري)%n%nسيثبّت المعالج الأدوات بالترتيب ويتحقق من جاهزيتها.
+arabic.WelcomeLabel2=كل ما تحتاجه للبدء في منظومة باء، في حزمة واحدة تعمل دون تنزيلات إضافية.%n%nنظم — تجميع البرامج%nباء — المترجم والمكتبة القياسية%nتكوين — إدارة المشاريع والبناء%nقلم 3.7 — المحرر وخادم لغة باء%nأربش — الصدفة والطرفية العربية%n%nسيثبّت المعالج الأدوات بالترتيب ويتحقق من جاهزيتها.
 english.WelcomeLabel1=Your tools. Ready together.
-english.WelcomeLabel2=Start developing in the Baa ecosystem with one offline package.%n%nNazm — assembler%nBaa — compiler and standard library%nTakween — projects and builds%nQalam 3.7 — editor and Baa language server%nArbSh — Arabic shell and terminal (optional)%n%nSetup installs each tool in order and checks that it is ready.
+english.WelcomeLabel2=Start developing in the Baa ecosystem with one offline package.%n%nNazm — assembler%nBaa — compiler and standard library%nTakween — projects and builds%nQalam 3.7 — editor and Baa language server%nArbSh — Arabic shell and terminal%n%nSetup installs each tool in order and checks that it is ready.
 
 [Languages]
 Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-; أربش اختياري وغير محدد افتراضيًا حتى تكتمل بوابة E2.2 كلها.
-Name: "arbsh"; Description: "أربش 0.9.3 — الصدفة والطرفية العربية"; GroupDescription: "أدوات اختيارية:"; Flags: unchecked
+; أربش محدد افتراضيًا بعد اكتمال بوابة E2.2، ويبقى إلغاء تحديده ممكنًا.
+Name: "arbsh"; Description: "أربش 0.9.3 — الصدفة والطرفية العربية"; GroupDescription: "أدوات اختيارية:"
 
 [Files]
 Source: "{#ArbShInstallerPath}"; Flags: dontcopy

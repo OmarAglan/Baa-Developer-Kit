@@ -315,9 +315,11 @@ try {
         }
     }
     $installed = $true
-    # ArbSh is optional and unselected by default; the repair run selects it.
-    if (Test-Path -LiteralPath $uninstallKeys.arbsh) {
-        throw 'Developer Kit installed the optional ArbSh without the arbsh task.'
+    # ArbSh is selected by default. An upgrade keeps an earlier kit's choice,
+    # so only a fresh install checks the default; the repair run selects it.
+    if ([string]::IsNullOrWhiteSpace($PreviousInstaller) -and
+        !(Test-Path -LiteralPath $uninstallKeys.arbsh)) {
+        throw 'Developer Kit skipped ArbSh, which is selected by default.'
     }
     Invoke-DeveloperKit -ExtraArguments @('/MERGETASKS="arbsh"')
 
